@@ -618,6 +618,8 @@ typedef fn_service_io_t fn_slot_catalog_io_t;
 #define FN_DISK_ERR_GEOMETRY_REQUIRED   15 /* NIO cannot tell the type or
                                               sector size: mount again with
                                               the ones this machine uses */
+#define FN_DISK_ERR_IN_USE              16 /* the image to recreate is
+                                              mounted: unmount it first */
 #define FN_DISK_ERR_UNREPORTED          0xFF /* failed without a disk error:
                                                 a transport failure, or an
                                                 NIO that predates them */
