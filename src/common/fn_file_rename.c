@@ -8,7 +8,7 @@ uint8_t fn_file_rename(fn_file_io_t *io, const char *uri, const char *dest,
     uint8_t result;
     if (!exists || !io || !dest || !dest[0]) return FN_ERR_INVALID;
     n = strlen(dest);
-    if (n > io->capacity) return FN_ERR_INVALID;
+    if (io->capacity < 2 || n > io->capacity - 2u) return FN_ERR_INVALID; /* so that n + 2 fits 16 bits */
     at = fn_file_prefix(io, uri, (uint16_t)(n + 2));
     if (!at) return FN_ERR_INVALID;
     FN_PUT_LE16(io->buffer + at, n);

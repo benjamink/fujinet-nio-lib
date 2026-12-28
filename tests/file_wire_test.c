@@ -14,6 +14,10 @@
 
 static uint8_t expected_device, expected_command, status, transport;
 static uint8_t expected[1024], answer[1024];
+#ifndef __CC65__
+/* The largest buffer, room behind it to catch an overrun, and a name that only just fits. */
+static uint8_t huge[0xFFFFUL + 16], huge_name[0xFFFF];
+#endif
 static uint16_t expected_length, answer_length;
 static unsigned calls;
 #define CHECK(x) do { if (!(x)) { printf("file wire failure at %d\n", __LINE__); return 1; } } while (0)
@@ -166,6 +170,14 @@ int main(void)
     io.capacity = 17; /* one byte short of the request */
     CHECK(fn_file_rename(&io, "host:/", "host:/b", &exists) == FN_ERR_INVALID);
     CHECK(calls == before);
+#ifndef __CC65__
+    /* The length of this name and its prefix does not fit 16 bits. */
+    memset(huge_name, 'a', 0xFFFE);
+    io.buffer = huge; io.capacity = 0xFFFF;
+    CHECK(fn_file_rename(&io, "host:/", (const char *)huge_name, &exists) == FN_ERR_INVALID);
+    CHECK(calls == before && huge[0xFFFF] == 0);
+    io.buffer = scratch;
+#endif
     io.capacity = sizeof(scratch);
     setup(0x0f); expected_device = FN_DEVICE_DISK;
     memset(expected, 0, sizeof(expected)); expected[0] = 1; expected[2] = FN_DISK_TYPE_RAW;
