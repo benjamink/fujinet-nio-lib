@@ -13,6 +13,8 @@ gcc -std=c89 -pedantic -Wall -Wextra -Werror -I"$ROOT/include" \
     "$ROOT/src/common/fn_file_write.c" \
     "$ROOT/src/common/fn_file_mkdir.c" \
     "$ROOT/src/common/fn_file_copy.c" \
+    "$ROOT/src/common/fn_file_delete.c" \
+    "$ROOT/src/common/fn_file_rename.c" \
     "$ROOT/src/common/fn_disk_inspect.c" \
     "$ROOT/src/common/fn_disk_common.c" -o "$OUT-$packet_size"
 "$OUT-$packet_size"

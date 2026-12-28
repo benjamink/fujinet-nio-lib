@@ -160,6 +160,12 @@ extern "C" {
 /** Copy a file between two URIs inside the device, a step at a time */
 #define FN_CMD_FILE_COPY       0x08
 
+/** Remove a file or an empty directory */
+#define FN_CMD_FILE_DELETE     0x09
+
+/** Rename or move within one filesystem */
+#define FN_CMD_FILE_RENAME     0x0A
+
 /* AppStore service commands */
 #define FN_CMD_APPSTORE_STAT   0x01
 

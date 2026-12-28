@@ -104,12 +104,14 @@ int main(void)
     uint8_t (*volatile file_write_call)(fn_file_io_t *, const char *, uint32_t, const uint8_t *, uint16_t, fn_file_write_t *) = fn_file_write;
     uint8_t (*volatile file_mkdir_call)(fn_file_io_t *, const char *, uint8_t) = fn_file_mkdir;
     uint8_t (*volatile file_copy_call)(fn_file_io_t *, const char *, const char *, uint32_t, uint16_t, uint8_t, fn_file_copy_t *) = fn_file_copy;
+    uint8_t (*volatile file_delete_call)(fn_file_io_t *, const char *, uint8_t) = fn_file_delete;
+    uint8_t (*volatile file_rename_call)(fn_file_io_t *, const char *, const char *, uint8_t *) = fn_file_rename;
     uint8_t (*volatile disk_inspect_call)(fn_service_io_t *, const char *, uint8_t, uint16_t, fn_disk_inspection_t *) = fn_disk_inspect;
     fn_stream_session_t session;
     fn_disk_info_t info;
     uint8_t wire[64];
 
-    if (!file_stat_call || !file_read_call || !file_write_call || !file_mkdir_call || !file_copy_call || !disk_inspect_call) return 1;
+    if (!file_stat_call || !file_read_call || !file_write_call || !file_mkdir_call || !file_copy_call || !file_delete_call || !file_rename_call || !disk_inspect_call) return 1;
     if (!buffered_appkey || !get_hsio || !set_hsio) return 1;
     if (fn_stream_session_init(&session, &channel_ops, 0, wire,
                                sizeof(wire)) != FN_OK) return 1;

@@ -514,6 +514,18 @@ uint8_t fn_file_copy(fn_file_io_t *io, const char *src, const char *dest,
                      uint32_t offset, uint16_t max_bytes, uint8_t flags,
                      fn_file_copy_t *out);
 
+/* Remove the file `uri` or, with FN_FILE_DELETE_DIR, the empty directory `uri`.
+ * FN_ERR_IO if it is not there, not empty, or the filesystem refused;
+ * FN_ERR_INVALID if it is not of the kind asked for, or a root. */
+#define FN_FILE_DELETE_DIR     0x01
+uint8_t fn_file_delete(fn_file_io_t *io, const char *uri, uint8_t flags);
+
+/* Give the file or directory `uri` the name `dest`, a full URI on the same
+ * filesystem. An existing dest is left alone: FN_OK with *exists nonzero.
+ * Firmware without these two commands: FN_ERR_UNSUPPORTED. */
+uint8_t fn_file_rename(fn_file_io_t *io, const char *uri, const char *dest,
+                       uint8_t *exists);
+
 /* ---- FileService: paged directory listing ----------------------------------
  *
  * fn_file_list_pages() asks the device for whole pages of a directory.  The
