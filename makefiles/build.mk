@@ -59,6 +59,7 @@ COMMON_SRCS_DEFAULT := $(SRCDIR)/common/fn_disk_inspect.c \
                        $(SRCDIR)/common/fn_file_read.c \
                        $(SRCDIR)/common/fn_file_write.c \
                        $(SRCDIR)/common/fn_file_mkdir.c \
+                       $(SRCDIR)/common/fn_file_copy.c \
                        $(SRCDIR)/common/fn_slip.c \
                        $(SRCDIR)/common/fn_session.c \
                        $(SRCDIR)/common/fn_packet.c \
@@ -155,6 +156,7 @@ COMMON_SRCS_BBC := $(SRCDIR)/common/fn_disk_common.c \
                    $(SRCDIR)/common/fn_file_read.c \
                    $(SRCDIR)/common/fn_file_write.c \
                    $(SRCDIR)/common/fn_file_mkdir.c \
+                   $(SRCDIR)/common/fn_file_copy.c \
                    $(SRCDIR)/common/fn_file_list_pages.c \
                    $(SRCDIR)/common/fn_util.c \
                    $(SRCDIR)/common/fn_ext.c \

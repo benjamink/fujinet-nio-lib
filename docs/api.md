@@ -710,7 +710,14 @@ handle partial writes explicitly. Offset zero creates/truncates the file,
 including a zero-length write. Each operation must fit one transport packet.
 `fn_file_mkdir(io, uri, flags)` supports `FN_FILE_MKDIR_PARENTS` and
 `FN_FILE_MKDIR_EXIST_OK`. Errors do not publish partial typed results or trigger
-an implicit replay. `fn_file_list_pages` remains the paged browsing interface.
+an implicit replay.
+`fn_file_copy(io, src, dest, offset, max_bytes, flags, out)` copies a file from
+one URI to another inside the device, one bounded step per call: start at offset
+0, pass back `next_offset`, stop at `FN_FILE_COPY_DONE`. A `dest` ending in `/`
+is a folder. `FN_FILE_COPY_EXISTS` reports an existing destination unless
+`FN_FILE_COPY_OVERWRITE` is set; `FN_FILE_COPY_ABORT` gives up and removes the
+incomplete file. Older firmware answers `FN_ERR_UNSUPPORTED`.
+`fn_file_list_pages` remains the paged browsing interface.
 ListPages rejects null required arguments (including scratch storage) with
 `FN_ERR_INVALID` before I/O in both static and Palm shared calls.
 
