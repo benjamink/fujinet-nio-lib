@@ -45,6 +45,7 @@ int main(void)
     fn_file_stat_t stat;
     fn_file_read_t read;
     fn_file_write_t write;
+    fn_file_copy_t copy;
     TEST_FIXTURE fn_disk_inspection_t inspect;
     uint16_t at, read_capacity, boot_limit, write_limit;
     fn_file_read_t saved_read;
@@ -110,6 +111,35 @@ int main(void)
     CHECK(fn_file_read(&io, "host:/", 0, data, 0, &read) == FN_ERR_INVALID);
     CHECK(fn_file_write(&io, "host:/", 0, 0, 1, &write) == FN_ERR_INVALID);
     CHECK(calls == before);
+    at = setup(FN_CMD_FILE_COPY);
+    FN_PUT_LE16(expected + at, 5); memcpy(expected + at + 2, "sd0:/", 5);
+    FN_PUT_LE32(expected + at + 7, 0x12345678UL); FN_PUT_LE16(expected + at + 11, 0x9abc);
+    expected[at + 13] = FN_FILE_COPY_OVERWRITE; expected_length += 14;
+    answer[1] = FN_FILE_COPY_DONE; FN_PUT_LE32(answer + 4, 0x12345699UL);
+    FN_PUT_LE32(answer + 8, 0x2345679aUL); answer_length = 12;
+    CHECK(fn_file_copy(&io, "host:/", "sd0:/", 0x12345678UL, 0x9abc,
+                       FN_FILE_COPY_OVERWRITE, &copy) == FN_OK);
+    CHECK(copy.flags == FN_FILE_COPY_DONE && copy.next_offset == 0x12345699UL &&
+          copy.total_bytes == 0x2345679aUL);
+    answer_length = 11;
+    CHECK(fn_file_copy(&io, "host:/", "sd0:/", 0x12345678UL, 0x9abc,
+                       FN_FILE_COPY_OVERWRITE, &copy) == FN_ERR_IO);
+    answer_length = 13;
+    CHECK(fn_file_copy(&io, "host:/", "sd0:/", 0x12345678UL, 0x9abc,
+                       FN_FILE_COPY_OVERWRITE, &copy) == FN_ERR_IO);
+    CHECK(copy.next_offset == 0x12345699UL);
+    before = calls;
+    CHECK(fn_file_copy(&io, "host:/", "", 0, 0, 0, &copy) == FN_ERR_INVALID);
+    CHECK(fn_file_copy(&io, "", "sd0:/", 0, 0, 0, &copy) == FN_ERR_INVALID);
+    CHECK(fn_file_copy(&io, "host:/", "sd0:/", 0, 0, 0, 0) == FN_ERR_INVALID);
+    io.capacity = 22; /* one byte short of the request */
+    CHECK(fn_file_copy(&io, "host:/", "sd0:/", 0, 0, 0, &copy) == FN_ERR_INVALID);
+    CHECK(calls == before);
+    io.capacity = 23;
+    FN_PUT_LE32(expected + at + 7, 0); FN_PUT_LE16(expected + at + 11, 0);
+    expected[at + 13] = 0; answer_length = 12;
+    CHECK(fn_file_copy(&io, "host:/", "sd0:/", 0, 0, 0, &copy) == FN_OK);
+    io.capacity = sizeof(scratch);
     setup(0x0f); expected_device = FN_DEVICE_DISK;
     memset(expected, 0, sizeof(expected)); expected[0] = 1; expected[2] = FN_DISK_TYPE_RAW;
     boot_limit = FN_MAX_PACKET_SIZE - FN_HEADER_SIZE - 11u;

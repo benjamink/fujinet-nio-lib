@@ -157,6 +157,9 @@ extern "C" {
 /** List a directory a page at a time (whole pages, with the total) */
 #define FN_CMD_FILE_LIST_PAGES 0x07
 
+/** Copy a file between two URIs inside the device, a step at a time */
+#define FN_CMD_FILE_COPY       0x08
+
 /* AppStore service commands */
 #define FN_CMD_APPSTORE_STAT   0x01
 

@@ -485,6 +485,35 @@ uint8_t fn_file_write(fn_file_io_t *io, const char *uri, uint32_t offset,
                       const uint8_t *data, uint16_t length, fn_file_write_t *out);
 uint8_t fn_file_mkdir(fn_file_io_t *io, const char *uri, uint8_t flags);
 
+/* Copy the file `src` to `dest` inside the device; the data never crosses the
+ * host link. A dest ending in '/' is a folder, and the source's name is kept.
+ * One call is one bounded step:
+ *
+ *     offset = 0;
+ *     do {
+ *         result = fn_file_copy(&io, src, dest, offset, 0, flags, &step);
+ *         if (result != FN_OK || (step.flags & FN_FILE_COPY_EXISTS)) break;
+ *         offset = step.next_offset;       (of step.total_bytes)
+ *     } while (!(step.flags & FN_FILE_COPY_DONE));
+ *
+ * Without FN_FILE_COPY_OVERWRITE an existing dest is reported by
+ * FN_FILE_COPY_EXISTS in the first step and left alone. To give up part-way,
+ * call once more with FN_FILE_COPY_ABORT: the device removes the incomplete
+ * file. A failed step has removed it already. max_bytes limits a step; 0 lets
+ * the device choose. Firmware without the command: FN_ERR_UNSUPPORTED. */
+#define FN_FILE_COPY_OVERWRITE 0x01  /* request */
+#define FN_FILE_COPY_ABORT     0x02  /* request */
+#define FN_FILE_COPY_DONE      0x01  /* reply: the whole file is copied */
+#define FN_FILE_COPY_EXISTS    0x02  /* reply: dest exists, nothing copied */
+typedef struct {
+    uint8_t flags;
+    uint32_t next_offset;    /**< bytes copied so far; the next step's offset */
+    uint32_t total_bytes;    /**< size of the source */
+} fn_file_copy_t;
+uint8_t fn_file_copy(fn_file_io_t *io, const char *src, const char *dest,
+                     uint32_t offset, uint16_t max_bytes, uint8_t flags,
+                     fn_file_copy_t *out);
+
 /* ---- FileService: paged directory listing ----------------------------------
  *
  * fn_file_list_pages() asks the device for whole pages of a directory.  The
