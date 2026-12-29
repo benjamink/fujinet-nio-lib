@@ -717,6 +717,10 @@ one URI to another inside the device, one bounded step per call: start at offset
 is a folder. `FN_FILE_COPY_EXISTS` reports an existing destination unless
 `FN_FILE_COPY_OVERWRITE` is set; `FN_FILE_COPY_ABORT` gives up and removes the
 incomplete file. Older firmware answers `FN_ERR_UNSUPPORTED`.
+`fn_file_delete(io, uri, flags)` removes a file or, with `FN_FILE_DELETE_DIR`, an
+empty directory. `fn_file_rename(io, uri, dest, exists)` renames or moves a file or
+directory within one filesystem; an existing `dest` is left alone and reported in
+`*exists`. Older firmware answers both with `FN_ERR_UNSUPPORTED`.
 `fn_file_list_pages` remains the paged browsing interface.
 ListPages rejects null required arguments (including scratch storage) with
 `FN_ERR_INVALID` before I/O in both static and Palm shared calls.

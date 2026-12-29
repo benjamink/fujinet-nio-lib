@@ -14,6 +14,10 @@
 
 static uint8_t expected_device, expected_command, status, transport;
 static uint8_t expected[1024], answer[1024];
+#ifndef __CC65__
+/* The largest buffer, room behind it to catch an overrun, and a name that only just fits. */
+static uint8_t huge[0xFFFFUL + 16], huge_name[0xFFFF];
+#endif
 static uint16_t expected_length, answer_length;
 static unsigned calls;
 #define CHECK(x) do { if (!(x)) { printf("file wire failure at %d\n", __LINE__); return 1; } } while (0)
@@ -46,6 +50,7 @@ int main(void)
     fn_file_read_t read;
     fn_file_write_t write;
     fn_file_copy_t copy;
+    uint8_t exists = 9;
     TEST_FIXTURE fn_disk_inspection_t inspect;
     uint16_t at, read_capacity, boot_limit, write_limit;
     fn_file_read_t saved_read;
@@ -139,6 +144,40 @@ int main(void)
     FN_PUT_LE32(expected + at + 7, 0); FN_PUT_LE16(expected + at + 11, 0);
     expected[at + 13] = 0; answer_length = 12;
     CHECK(fn_file_copy(&io, "host:/", "sd0:/", 0, 0, 0, &copy) == FN_OK);
+    io.capacity = sizeof(scratch);
+    at = setup(FN_CMD_FILE_DELETE);
+    expected[at] = FN_FILE_DELETE_DIR; ++expected_length;
+    CHECK(fn_file_delete(&io, "host:/", FN_FILE_DELETE_DIR) == FN_OK);
+    status = FN_ERR_UNSUPPORTED;
+    CHECK(fn_file_delete(&io, "host:/", FN_FILE_DELETE_DIR) == FN_ERR_UNSUPPORTED);
+    status = 0; answer_length = 5;
+    CHECK(fn_file_delete(&io, "host:/", FN_FILE_DELETE_DIR) == FN_ERR_IO);
+    before = calls;
+    CHECK(fn_file_delete(&io, "host:/", 2) == FN_ERR_INVALID);
+    CHECK(fn_file_delete(&io, "", 0) == FN_ERR_INVALID);
+    CHECK(calls == before);
+    at = setup(FN_CMD_FILE_RENAME);
+    FN_PUT_LE16(expected + at, 7); memcpy(expected + at + 2, "host:/b", 7);
+    expected_length += 9;
+    CHECK(fn_file_rename(&io, "host:/", "host:/b", &exists) == FN_OK && exists == 0);
+    answer[1] = 1;
+    CHECK(fn_file_rename(&io, "host:/", "host:/b", &exists) == FN_OK && exists == 1);
+    answer[1] = 0; answer_length = 3;
+    CHECK(fn_file_rename(&io, "host:/", "host:/b", &exists) == FN_ERR_IO && exists == 1);
+    before = calls;
+    CHECK(fn_file_rename(&io, "host:/", "", &exists) == FN_ERR_INVALID);
+    CHECK(fn_file_rename(&io, "host:/", "host:/b", 0) == FN_ERR_INVALID);
+    io.capacity = 17; /* one byte short of the request */
+    CHECK(fn_file_rename(&io, "host:/", "host:/b", &exists) == FN_ERR_INVALID);
+    CHECK(calls == before);
+#ifndef __CC65__
+    /* The length of this name and its prefix does not fit 16 bits. */
+    memset(huge_name, 'a', 0xFFFE);
+    io.buffer = huge; io.capacity = 0xFFFF;
+    CHECK(fn_file_rename(&io, "host:/", (const char *)huge_name, &exists) == FN_ERR_INVALID);
+    CHECK(calls == before && huge[0xFFFF] == 0);
+    io.buffer = scratch;
+#endif
     io.capacity = sizeof(scratch);
     setup(0x0f); expected_device = FN_DEVICE_DISK;
     memset(expected, 0, sizeof(expected)); expected[0] = 1; expected[2] = FN_DISK_TYPE_RAW;

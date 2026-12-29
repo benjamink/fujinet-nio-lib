@@ -8,7 +8,7 @@ mkdir -p "$OUT"
 # Large test fixtures are static only under cc65; codecs add no packet buffers.
 for suite in file clock_format list_pages; do
     case "$suite" in
-        file) sources="fn_file_common fn_file_stat fn_file_read fn_file_write fn_file_mkdir fn_file_copy fn_disk_inspect fn_disk_common" ;;
+        file) sources="fn_file_common fn_file_stat fn_file_read fn_file_write fn_file_mkdir fn_file_copy fn_file_delete fn_file_rename fn_disk_inspect fn_disk_common" ;;
         clock_format) sources="fn_clock_format_capacity fn_clock_format_common fn_clock_get_format fn_clock_get_tz" ;;
         list_pages) sources="fn_file_list_pages" ;;
     esac
